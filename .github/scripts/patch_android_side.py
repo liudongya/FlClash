@@ -28,9 +28,23 @@ def main() -> None:
         'applicationId = "com.follow.clash"',
         f'applicationId = "{ANDROID_ID}"',
     )
-    replace_exact(
-        root / 'lib/common/constant.dart',
+    # Upstream moved from chen08209 to concord-net in v0.9.6.
+    # Match only the exact repository constant, not the internal channel key.
+    constants = root / 'lib/common/constant.dart'
+    original = constants.read_text(encoding='utf-8')
+    candidates = (
         "const repository = 'chen08209/FlClash';",
+        "const repository = 'concord-net/FlClash';",
+    )
+    matches = [candidate for candidate in candidates if candidate in original]
+    if len(matches) != 1 or original.count(matches[0]) != 1:
+        raise RuntimeError(
+            f'{constants}: cannot uniquely locate upstream release repository '
+            '(chen08209/FlClash or concord-net/FlClash)'
+        )
+    replace_exact(
+        constants,
+        matches[0],
         f"const repository = '{RELEASE_REPOSITORY}';",
     )
     replace_exact(
